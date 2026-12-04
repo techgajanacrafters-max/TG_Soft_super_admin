@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { sendPasswordResetEmail } from "firebase/auth";
 import { Loading } from "@/components/ui/Loading";
 import {
@@ -75,12 +75,82 @@ export function SettingsClient() {
   const [resetNotice, setResetNotice] = useState<string | null>(null);
   const [resetError, setResetError] = useState<string | null>(null);
 
+  const errorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const resetErrorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const resetNoticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showError = useCallback((msg: string | null) => {
+    if (errorTimerRef.current) {
+      clearTimeout(errorTimerRef.current);
+      errorTimerRef.current = null;
+    }
+    setError(msg);
+    if (msg) {
+      errorTimerRef.current = setTimeout(() => {
+        setError(null);
+        errorTimerRef.current = null;
+      }, 3000);
+    }
+  }, []);
+
+  const showNotice = useCallback((msg: string | null) => {
+    if (noticeTimerRef.current) {
+      clearTimeout(noticeTimerRef.current);
+      noticeTimerRef.current = null;
+    }
+    setNotice(msg);
+    if (msg) {
+      noticeTimerRef.current = setTimeout(() => {
+        setNotice(null);
+        noticeTimerRef.current = null;
+      }, 3000);
+    }
+  }, []);
+
+  const showResetError = useCallback((msg: string | null) => {
+    if (resetErrorTimerRef.current) {
+      clearTimeout(resetErrorTimerRef.current);
+      resetErrorTimerRef.current = null;
+    }
+    setResetError(msg);
+    if (msg) {
+      resetErrorTimerRef.current = setTimeout(() => {
+        setResetError(null);
+        resetErrorTimerRef.current = null;
+      }, 3000);
+    }
+  }, []);
+
+  const showResetNotice = useCallback((msg: string | null) => {
+    if (resetNoticeTimerRef.current) {
+      clearTimeout(resetNoticeTimerRef.current);
+      resetNoticeTimerRef.current = null;
+    }
+    setResetNotice(msg);
+    if (msg) {
+      resetNoticeTimerRef.current = setTimeout(() => {
+        setResetNotice(null);
+        resetNoticeTimerRef.current = null;
+      }, 3000);
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
+      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+      if (resetErrorTimerRef.current) clearTimeout(resetErrorTimerRef.current);
+      if (resetNoticeTimerRef.current) clearTimeout(resetNoticeTimerRef.current);
+    };
+  }, []);
+
   const handleRefresh = useCallback(() => {
     setRefreshing(true);
-    setError(null);
-    setNotice(null);
+    showError(null);
+    showNotice(null);
     setRefreshTick((t) => t + 1);
-  }, []);
+  }, [showError, showNotice]);
 
   useEffect(() => {
     let active = true;
@@ -99,11 +169,11 @@ export function SettingsClient() {
         setSavedSettings(resData.settings);
         setForm(toFormInput(resData.settings));
         setFieldErrors({});
-        setError(null);
+        showError(null);
       })
       .catch((err) => {
         if (!active) return;
-        setError(err instanceof Error ? err.message : "Failed to load settings.");
+        showError(err instanceof Error ? err.message : "Failed to load settings.");
       })
       .finally(() => {
         if (!active) return;
@@ -114,7 +184,7 @@ export function SettingsClient() {
     return () => {
       active = false;
     };
-  }, [refreshTick]);
+  }, [refreshTick, showError]);
 
   const isDirty = useMemo(() => {
     if (!savedSettings || !form) return false;
@@ -142,29 +212,29 @@ export function SettingsClient() {
       delete next[key];
       return next;
     });
-    setNotice(null);
-    setError(null);
+    showNotice(null);
+    showError(null);
   }
 
   function handleResetForm() {
     if (!savedSettings) return;
     setForm(toFormInput(savedSettings));
     setFieldErrors({});
-    setError(null);
-    setNotice(null);
+    showError(null);
+    showNotice(null);
   }
 
   async function handleSaveSettings(e: React.FormEvent) {
     e.preventDefault();
     if (!form || saving) return;
 
-    setError(null);
-    setNotice(null);
+    showError(null);
+    showNotice(null);
 
     const validation = validatePlatformSettingsInput(form);
     if (!validation.valid) {
       setFieldErrors(validation.errors);
-      setError("Please correct the highlighted fields before saving.");
+      showError("Please correct the highlighted fields before saving.");
       return;
     }
 
@@ -189,9 +259,9 @@ export function SettingsClient() {
       setSavedSettings(updated);
       setForm(toFormInput(updated));
       setData((prev) => (prev ? { ...prev, settings: updated } : prev));
-      setNotice(json.message || "Platform settings saved successfully.");
+      showNotice(json.message || "Platform settings saved successfully.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save settings.");
+      showError(err instanceof Error ? err.message : "Failed to save settings.");
     } finally {
       setSaving(false);
     }
@@ -202,8 +272,8 @@ export function SettingsClient() {
     if (!email || resetSending) return;
 
     setResetSending(true);
-    setResetNotice(null);
-    setResetError(null);
+    showResetNotice(null);
+    showResetError(null);
 
     try {
       const auth = getFirebaseAuth();
@@ -211,9 +281,9 @@ export function SettingsClient() {
         throw new Error("Firebase Web Auth is not configured in this browser.");
       }
       await sendPasswordResetEmail(auth, email);
-      setResetNotice(`Password reset link sent to ${email}.`);
+      showResetNotice(`Password reset link sent to ${email}.`);
     } catch (err) {
-      setResetError(
+      showResetError(
         err instanceof Error ? err.message : "Could not send password reset email.",
       );
     } finally {
