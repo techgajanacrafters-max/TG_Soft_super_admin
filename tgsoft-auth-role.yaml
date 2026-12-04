@@ -1,0 +1,7 @@
+﻿title: TGSoft Super Admin Auth User Management
+description: Minimum Firebase Auth permissions for TGSoft owner account provisioning and status management
+stage: GA
+includedPermissions:
+- firebaseauth.users.create
+- firebaseauth.users.delete
+- firebaseauth.users.update

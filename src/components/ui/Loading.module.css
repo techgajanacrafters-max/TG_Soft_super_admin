@@ -1,0 +1,91 @@
+/* From Uiverse.io by Vazafirst - https://uiverse.io/Vazafirst/tame-snail-33
+MIT License, Copyright (c) dimasptrautmaa, dimasptrautmaa (dimas putra), Vazafirst (Vazafirst) */
+.loader {
+  --loader-size: min(190px, 55vw);
+  position: relative;
+  width: var(--loader-size);
+  height: var(--loader-size);
+  flex: 0 0 auto;
+  perspective: 800px;
+  transform-style: preserve-3d;
+}
+
+.compact {
+  --loader-size: 20px;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  transform-style: preserve-3d;
+  backface-visibility: visible;
+  animation-duration: 2s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.ringOne {
+  border-top-color: rgb(240, 42, 230);
+  border-bottom-color: rgb(240, 42, 230);
+  animation-name: rotateOne;
+}
+
+.ringTwo {
+  inset: 8%;
+  border-left-color: rgb(240, 19, 67);
+  border-right-color: rgb(240, 19, 67);
+  animation-name: rotateTwo;
+}
+
+.ringThree {
+  inset: 16%;
+  border-top-color: rgb(3, 170, 170);
+  border-bottom-color: rgb(3, 170, 170);
+  animation-name: rotateThree;
+}
+
+.ringFour {
+  inset: 24%;
+  border-left-color: rgb(207, 135, 1);
+  border-right-color: rgb(207, 135, 1);
+  animation-name: rotateFour;
+}
+
+.text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #334155;
+  font-size: clamp(10px, calc(var(--loader-size) * 0.09), 17px);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+}
+
+.compact .text {
+  font-size: 0;
+}
+
+@keyframes rotateOne {
+  from { transform: rotate3d(1, 1, 0, 0deg); }
+  to { transform: rotate3d(1, 1, 0, 360deg); }
+}
+
+@keyframes rotateTwo {
+  from { transform: rotate3d(1, 0, 1, 0deg); }
+  to { transform: rotate3d(1, 0, 1, 360deg); }
+}
+
+@keyframes rotateThree {
+  from { transform: rotate3d(0, 1, 1, 0deg); }
+  to { transform: rotate3d(0, 1, 1, 360deg); }
+}
+
+@keyframes rotateFour {
+  from { transform: rotate3d(1, -1, 1, 0deg); }
+  to { transform: rotate3d(1, -1, 1, 360deg); }
+}
+
