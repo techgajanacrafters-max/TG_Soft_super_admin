@@ -2,8 +2,8 @@ import "server-only";
 
 import { getApps, initializeApp, cert, applicationDefault, type App } from "firebase-admin/app";
 import { getAuth, type Auth } from "firebase-admin/auth";
-import { getFirestore, type Firestore } from "firebase-admin/firestore";
-import { getStorage, type Storage } from "firebase-admin/storage";
+import type { Firestore } from "firebase-admin/firestore";
+import type { Storage } from "firebase-admin/storage";
 import { TARGET_FIREBASE_PROJECT_ID, DISALLOWED_PROJECT_ID } from "./client";
 
 export interface FirebaseAdminReadiness {
@@ -15,6 +15,7 @@ export interface FirebaseAdminReadiness {
 }
 
 let adminAppInstance: App | null = null;
+let adminFirestoreInstance: Firestore | null = null;
 const ADMIN_APP_NAME = "tgsoft-super-admin-admin";
 
 /**
@@ -133,9 +134,17 @@ export function getAdminAuth(): Auth | null {
  * Returns the Firebase Admin Firestore instance or null if unconfigured.
  */
 export function getAdminFirestore(): Firestore | null {
+  if (adminFirestoreInstance) return adminFirestoreInstance;
   const app = getAdminApp();
   if (!app) return null;
-  return getFirestore(app);
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { initializeFirestore, getFirestore } = require("firebase-admin/firestore") as typeof import("firebase-admin/firestore");
+  try {
+    adminFirestoreInstance = initializeFirestore(app, { preferRest: true });
+  } catch {
+    adminFirestoreInstance = getFirestore(app);
+  }
+  return adminFirestoreInstance;
 }
 
 /**
@@ -144,5 +153,7 @@ export function getAdminFirestore(): Firestore | null {
 export function getAdminStorage(): Storage | null {
   const app = getAdminApp();
   if (!app) return null;
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { getStorage } = require("firebase-admin/storage") as typeof import("firebase-admin/storage");
   return getStorage(app);
 }
