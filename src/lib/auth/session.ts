@@ -2,9 +2,10 @@ import "server-only";
 
 import { cookies } from "next/headers";
 import { getAdminAuth } from "@/lib/firebase/admin";
+import { SESSION_COOKIE_NAME } from "./constants";
 import type { SessionValidationResult, AuthenticatedAdmin } from "@/types";
 
-export const SESSION_COOKIE_NAME = "tgsoft_super_admin_session";
+export { SESSION_COOKIE_NAME };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MIN_SESSION_EXPIRY_MS = 5 * 60 * 1000;
