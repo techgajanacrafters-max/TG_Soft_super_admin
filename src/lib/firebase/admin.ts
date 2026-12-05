@@ -21,6 +21,9 @@ const ADMIN_APP_NAME = "tgsoft-super-admin-admin";
 function cleanEnvValue(value: string | undefined): string | undefined {
   if (!value) return undefined;
   let cleaned = value.trim();
+  if (cleaned.endsWith(",")) {
+    cleaned = cleaned.slice(0, -1).trim();
+  }
   if (
     cleaned.length >= 2 &&
     ((cleaned.startsWith('"') && cleaned.endsWith('"')) ||

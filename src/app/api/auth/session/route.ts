@@ -41,7 +41,7 @@ export async function POST(request: Request) {
         ? err.code
         : undefined;
 
-    console.error("[Session Creation Error]", code || "UNKNOWN");
+    console.error("[Session Creation Error]", code || "UNKNOWN", message);
 
     if (message.startsWith("UNAUTHORIZED")) {
       return NextResponse.json(
