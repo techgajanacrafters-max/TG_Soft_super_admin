@@ -18,13 +18,29 @@ let adminAppInstance: App | null = null;
 let adminFirestoreInstance: Firestore | null = null;
 const ADMIN_APP_NAME = "tgsoft-super-admin-admin";
 
+function cleanEnvValue(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  let cleaned = value.trim();
+  if (
+    cleaned.length >= 2 &&
+    ((cleaned.startsWith('"') && cleaned.endsWith('"')) ||
+      (cleaned.startsWith("'") && cleaned.endsWith("'")))
+  ) {
+    cleaned = cleaned.slice(1, -1).trim();
+  }
+  return cleaned || undefined;
+}
+
 /**
  * Checks Firebase Admin SDK readiness without throwing exceptions.
  */
 export function getFirebaseAdminReadiness(): FirebaseAdminReadiness {
-  const projectId = process.env.FIREBASE_ADMIN_PROJECT_ID || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || TARGET_FIREBASE_PROJECT_ID;
-  const clientEmail = process.env.FIREBASE_ADMIN_CLIENT_EMAIL;
-  const privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY;
+  const projectId =
+    cleanEnvValue(process.env.FIREBASE_ADMIN_PROJECT_ID) ||
+    cleanEnvValue(process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID) ||
+    TARGET_FIREBASE_PROJECT_ID;
+  const clientEmail = cleanEnvValue(process.env.FIREBASE_ADMIN_CLIENT_EMAIL);
+  const privateKey = cleanEnvValue(process.env.FIREBASE_ADMIN_PRIVATE_KEY);
   const serviceAccountPath = process.env.FIREBASE_ADMIN_SERVICE_ACCOUNT_PATH || process.env.GOOGLE_APPLICATION_CREDENTIALS;
 
   if (projectId === DISALLOWED_PROJECT_ID) {
@@ -87,8 +103,8 @@ export function getAdminApp(): App | null {
     return adminAppInstance;
   }
 
-  const clientEmail = process.env.FIREBASE_ADMIN_CLIENT_EMAIL;
-  let privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY;
+  const clientEmail = cleanEnvValue(process.env.FIREBASE_ADMIN_CLIENT_EMAIL);
+  let privateKey = cleanEnvValue(process.env.FIREBASE_ADMIN_PRIVATE_KEY);
   const serviceAccountPath = process.env.FIREBASE_ADMIN_SERVICE_ACCOUNT_PATH || process.env.GOOGLE_APPLICATION_CREDENTIALS;
 
   try {
