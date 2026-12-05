@@ -24,7 +24,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import fs from "node:fs";
 import path from "node:path";
 
-const TARGET_PROJECT_ID = "tgsoft-b75d5";
+const TARGET_PROJECT_ID = "tg-soft-admin-panel";
 
 function loadLocalEnvironment(): void {
   const envPath = path.resolve(process.cwd(), ".env.local");

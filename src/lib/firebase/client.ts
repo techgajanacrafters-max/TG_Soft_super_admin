@@ -2,7 +2,7 @@ import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
 import type { FirebaseClientConfig, FirebaseReadinessStatus } from "@/types";
 
-export const TARGET_FIREBASE_PROJECT_ID = "tgsoft-b75d5";
+export const TARGET_FIREBASE_PROJECT_ID = "tg-soft-admin-panel";
 export const DISALLOWED_PROJECT_ID = "kidscar-45c82";
 
 const clientConfig: FirebaseClientConfig = {
