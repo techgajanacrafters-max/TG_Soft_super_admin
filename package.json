@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "prebuild": "node scripts/patch-protobufjs-codegen.mjs && node -e \"const fs=require('fs'); try{fs.rmSync('.next',{recursive:true,force:true})}catch(e){}\"",
-    "build": "next build --webpack",
+    "build": "next build --webpack && opennextjs-cloudflare build --skipNextBuild",
     "start": "next start",
     "lint": "eslint",
     "test:plan-sync": "npx --yes firebase-tools@14.0.0 --config \"..\\..\\Tg Soft\\firebase.json\" emulators:exec --project demo-tgsoft --only firestore \"node --import tsx --test src/lib/subscriptions/plan-sync.test.ts\"",
